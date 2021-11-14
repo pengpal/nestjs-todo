@@ -29,6 +29,10 @@ class ConfigService {
     return mode != 'DEV';
   }
 
+  public getSecret() {
+    return 'example-secret';
+  }
+
   public getTypeOrmConfig(): TypeOrmModuleOptions {
     return {
       type: 'postgres',
