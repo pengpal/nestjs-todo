@@ -4,12 +4,14 @@ services:
   db:
     image: postgres:latest
     restart: always
+    env_file:
+      - .env
     environment:
-      POSTGRES_DB: db
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: password
+      POSTGRES_DB: ${POSTGRES_DATABASE}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
-      - 5444:5432
+      - ${POSTGRES_PORT}:5432
   pgadmin4:
     image: dpage/pgadmin4:latest
     restart: always
@@ -18,3 +20,8 @@ services:
       PGADMIN_DEFAULT_PASSWORD: password
     ports:
       - 8080:80
+    volumes:
+      - pgadmin_pv:/var/lib/pgadmin
+
+volumes:
+  pgadmin_pv:
