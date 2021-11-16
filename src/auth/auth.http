@@ -6,3 +6,7 @@ Content-Type: application/json
   "username":"hello1",
   "password": "hello11111"
 }
+
+### get user by x-member-token header
+GET http://localhost:3000/auth/profile
+x-member-token: <token>
