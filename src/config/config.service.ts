@@ -1,16 +1,16 @@
-import { TypeOrmModuleOptions } from '@nestjs/typeorm';
 import * as dotenv from 'dotenv';
+import { TypeOrmModuleOptions } from '@nestjs/typeorm';
 
 dotenv.config();
 
 class ConfigService {
-  constructor(private env: { [k: string]: string | undefined }) { }
+  constructor(private env: { [k: string]: string | undefined }) {}
 
   private getValue(key: string, throwOnMissing = true): string {
     const value = this.env[key];
-    if (!value && throwOnMissing) {
+    /* istanbul ignore next */
+    if (!value && throwOnMissing)
       throw new Error(`config error - missing env.${key}`);
-    }
 
     return value;
   }
@@ -24,13 +24,17 @@ class ConfigService {
     return this.getValue('PORT', true);
   }
 
+  public getJwtSecret() {
+    return this.getValue('JWT_SECRET', true);
+  }
+
+  public getSaltRounds() {
+    return 8;
+  }
+
   public isProduction() {
     const mode = this.getValue('MODE', false);
     return mode != 'DEV';
-  }
-
-  public getSecret() {
-    return 'example-secret';
   }
 
   public getTypeOrmConfig(): TypeOrmModuleOptions {
@@ -43,17 +47,17 @@ class ConfigService {
       password: this.getValue('POSTGRES_PASSWORD'),
       database: this.getValue('POSTGRES_DATABASE'),
 
-      entities: ['src/**/*.entity{.ts,.js}'],
+      entities: ['src/model/**/*.entity{.ts,.js}'],
 
       migrationsTableName: 'migration',
-
       migrations: ['src/migration/*.ts'],
-
+      migrationsRun: Boolean(this.getValue('RUN_MIGRATIONS')),
       cli: {
         migrationsDir: 'src/migration',
       },
 
       ssl: this.isProduction(),
+      keepConnectionAlive: true,
     };
   }
 }
@@ -64,6 +68,8 @@ const configService = new ConfigService(process.env).ensureValues([
   'POSTGRES_USER',
   'POSTGRES_PASSWORD',
   'POSTGRES_DATABASE',
+  'RUN_MIGRATIONS',
+  'JWT_SECRET',
 ]);
 
 export { configService };
