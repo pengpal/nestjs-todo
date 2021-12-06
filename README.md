@@ -39,3 +39,37 @@
 - [ScaMo-todo](https://documenter.getpostman.com/view/17117876/UVJigDfV)
 
 ---
+
+## Getting Started
+
+### How to Run Project
+
+1.  Clone Project
+
+    ```
+    git clone https://github.com/pengpal/NestJS-todo.git
+
+    npm install
+    ```
+
+2.  Run Database As Container
+    ```
+    docker-compose up -d
+    ```
+3.  Run Project
+    ```
+    npm run start:dev
+    ```
+
+### How to Run Migration
+
+1.  Generate Migration
+    ```
+    npm run typeorm:migration:generate -- init
+    ```
+2.  Run Migration
+    ```
+    npm run typeorm:migration:run
+    ```
+
+---
