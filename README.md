@@ -52,11 +52,15 @@
     npm install
     ```
 
-2.  Run Database As Container
+2.  Create `.env` from the sample, then change the secret and passwords
+    ```
+    cp .env.example .env
+    ```
+3.  Run Database As Container
     ```
     docker-compose up -d
     ```
-3.  Run Project
+4.  Run Project
     ```
     npm run start:dev
     ```
