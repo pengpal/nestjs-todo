@@ -1,79 +1,55 @@
-## Pre Requisite
+# NestJS Todo
 
-- docker and docker-compose
-- node.js
-- nest.js cli
+A todo API where members can assign tasks to each other. A background job checks for overdue tasks every minute. I built it in 2021 with NestJS, Postgres and Redis.
 
-## Feature
+## What it does
 
-- [x] Ready To Run.
-- [x] Postgres Database as Container.
-- [x] Config Service
-- Read and Ensure .env variable.
-- [x] .env Sample.
-- [x] Connect Postgres Database.
+- Members register and log in, and passwords are hashed with bcrypt.
+- Every member can see the full todo list.
+- Only the owner can edit or delete a todo. Deleting is a soft delete.
+- When a todo in progress passes its due date or gets deleted, a Redis queue picks up a notification for each assigned member. Notifications are written to the server log. No email or push message is sent.
+- Registering and creating todos are limited to 10 requests a minute per IP. Change this with `RATE_LIMIT_ALLOW`.
 
-**Member**
+## Endpoints
 
-- [x] Register Member.
-- [x] **X-Member-Token**
+Log in to get a token, then send it in the `x-member-token` header. It lasts 7 days.
 
-**Todo**
+| Method | Path | Body | Who can use it |
+| --- | --- | --- | --- |
+| POST | `/auth/register` | `name`, `username`, `password` (8 to 20 characters) | Anyone |
+| POST | `/auth/login` | `username`, `password` | Anyone |
+| GET | `/auth/profile` | | Members |
+| GET | `/todo` | | Members |
+| POST | `/todo` | `title`, `description`, `due_date` | Members |
+| PATCH | `/todo/:id` | `title`, `description` or `status` | Owner |
+| DELETE | `/todo/:id` | | Owner |
+| POST | `/todo/:id/member` | `members`, a list of member IDs | Members |
+| DELETE | `/todo/:id/member` | `members`, a list of member IDs | Members |
 
-- [x] Only member can create new todo with `not_started` status.
-- [x] Every member can list `existing` todo.
-- [x] Only todo `owner` can update their `title` and `description`.
-- [x] Only todo `owner` can change status.
-- [x] Only todo `owner` can delete todo(soft delete).
-- [x] Only todo `owner` can assign member.
-- [x] Send notification to all assigned member when `owner` delete `active` todo.
-- [x] Run a `background scheduler` to notify all assigned members.
+`status` is `0` for not started, `1` for in progress and `2` for complete.
 
-**Other**
+## Run it
 
-- [x] Authorization --> UseGuards()
-- [x] Rate Limiting from header **X-Forwarded-For**
+You need Docker and Node.js 22 or older. Node 23 removed a function that this version of `@nestjs/bull` still calls.
 
-### API Documentation
+```sh
+git clone https://github.com/pengpal/NestJS-todo.git
+cd NestJS-todo
+npm install --legacy-peer-deps
+cp .env.example .env
+```
 
-- [ScaMo-todo](https://documenter.getpostman.com/view/17117876/UVJigDfV)
+Change the secret and passwords in `.env`, then start the databases, create the tables and run the server:
 
----
+```sh
+docker-compose up -d
+npm run typeorm:migration:generate -- init
+npm run typeorm:migration:run
+npm run start:dev
+```
 
-## Getting Started
+The API runs at `http://localhost:3000`. Docker also starts pgAdmin on port 8081 and RedisInsight on port 8001.
 
-### How to Run Project
+## Built with
 
-1.  Clone Project
-
-    ```
-    git clone https://github.com/pengpal/NestJS-todo.git
-
-    npm install
-    ```
-
-2.  Create `.env` from the sample, then change the secret and passwords
-    ```
-    cp .env.example .env
-    ```
-3.  Run Database As Container
-    ```
-    docker-compose up -d
-    ```
-4.  Run Project
-    ```
-    npm run start:dev
-    ```
-
-### How to Run Migration
-
-1.  Generate Migration
-    ```
-    npm run typeorm:migration:generate -- init
-    ```
-2.  Run Migration
-    ```
-    npm run typeorm:migration:run
-    ```
-
----
+NestJS 8, TypeORM, PostgreSQL, Redis, Bull and Passport.
