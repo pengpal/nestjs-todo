@@ -33,8 +33,8 @@ Log in to get a token, then send it in the `x-member-token` header. It lasts 7 d
 You need Docker and Node.js 22 or older. Node 23 removed a function that this version of `@nestjs/bull` still calls.
 
 ```sh
-git clone https://github.com/pengpal/NestJS-todo.git
-cd NestJS-todo
+git clone https://github.com/pengpal/nestjs-todo.git
+cd nestjs-todo
 npm install --legacy-peer-deps
 cp .env.example .env
 ```
