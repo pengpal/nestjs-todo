@@ -1,8 +1,14 @@
+<div align="center">
+
+<img src="icon.svg" alt="" width="112">
+
 # NestJS Todo
+
+A todo API where members can assign tasks to each other and get notified when one is overdue. I built it in 2021.
 
 `NestJS 8` `TypeScript` `TypeORM` `PostgreSQL` `Redis` `Bull`
 
-A todo API where members can assign tasks to each other and get notified when one is overdue. I built it in 2021.
+</div>
 
 - [x] Only members can create a todo, and it starts as `not_started`
 - [x] Every member can list the todos
