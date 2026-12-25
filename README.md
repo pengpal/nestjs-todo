@@ -1,34 +1,16 @@
 # NestJS Todo
 
-A todo API where members can assign tasks to each other. A background job checks for overdue tasks every minute. I built it in 2021 with NestJS, Postgres and Redis.
+`NestJS 8` `TypeScript` `TypeORM` `PostgreSQL` `Redis` `Bull`
 
-## What it does
+A todo API where members can assign tasks to each other and get notified when one is overdue. I built it in 2021.
 
-- Members register and log in, and passwords are hashed with bcrypt.
-- Every member can see the full todo list.
-- Only the owner can edit or delete a todo. Deleting is a soft delete.
-- When a todo in progress passes its due date or gets deleted, a Redis queue picks up a notification for each assigned member. Notifications are written to the server log. No email or push message is sent.
-- Registering and creating todos are limited to 10 requests a minute per IP. Change this with `RATE_LIMIT_ALLOW`.
+- [x] Only members can create a todo, and it starts as `not_started`
+- [x] Every member can list the todos
+- [x] Only the owner can edit a todo, change its status or delete it (soft delete)
+- [x] Assigned members are notified when a todo in progress is overdue or deleted
+- [x] Registering and creating todos are rate limited
 
-## Endpoints
-
-Log in to get a token, then send it in the `x-member-token` header. It lasts 7 days.
-
-| Method | Path | Body | Who can use it |
-| --- | --- | --- | --- |
-| POST | `/auth/register` | `name`, `username`, `password` (8 to 20 characters) | Anyone |
-| POST | `/auth/login` | `username`, `password` | Anyone |
-| GET | `/auth/profile` | | Members |
-| GET | `/todo` | | Members |
-| POST | `/todo` | `title`, `description`, `due_date` | Members |
-| PATCH | `/todo/:id` | `title`, `description` or `status` | Owner |
-| DELETE | `/todo/:id` | | Owner |
-| POST | `/todo/:id/member` | `members`, a list of member IDs | Members |
-| DELETE | `/todo/:id/member` | `members`, a list of member IDs | Members |
-
-`status` is `0` for not started, `1` for in progress and `2` for complete.
-
-## Run it
+## Quick start
 
 You need Docker and Node.js 22 or older. Node 23 removed a function that this version of `@nestjs/bull` still calls.
 
@@ -50,9 +32,39 @@ npm run start:dev
 
 The API runs at `http://localhost:3000`. Docker also starts pgAdmin on port 8081 and RedisInsight on port 8001.
 
-## Built with
+## How it works
 
-NestJS 8, TypeORM, PostgreSQL, Redis, Bull and Passport.
+Notifications go through a queue, so the API doesn't wait for them:
+
+```
+every minute: find overdue todos ──┐
+                                   ├──> Redis queue ──> consumer ──> log
+owner deletes a todo in progress ──┘
+```
+
+One job is added per assigned member. The consumer only writes to the log for now, so sending an email or a push message would be a change in one file, `src/consumer/notification.consumer.ts`.
+
+- Login uses Passport: a local strategy for the password and a JWT strategy for the `x-member-token` header.
+- `ValidationPipe` with `whitelist` drops any field that isn't in the DTO.
+- The rate limit goes by IP address and still works behind a proxy. Change it with `RATE_LIMIT_ALLOW`, which is 10 requests a minute by default.
+
+## Endpoints
+
+Log in to get a token, then send it in the `x-member-token` header. It lasts 7 days.
+
+| Method | Path | Body | Who can use it |
+| --- | --- | --- | --- |
+| POST | `/auth/register` | `name`, `username`, `password` (8 to 20 characters) | Anyone |
+| POST | `/auth/login` | `username`, `password` | Anyone |
+| GET | `/auth/profile` | | Members |
+| GET | `/todo` | | Members |
+| POST | `/todo` | `title`, `description`, `due_date` | Members |
+| PATCH | `/todo/:id` | `title`, `description` or `status` | Owner |
+| DELETE | `/todo/:id` | | Owner |
+| POST | `/todo/:id/member` | `members`, a list of member IDs | Members |
+| DELETE | `/todo/:id/member` | `members`, a list of member IDs | Members |
+
+`status` is `0` for not started, `1` for in progress and `2` for complete.
 
 <br>
 
