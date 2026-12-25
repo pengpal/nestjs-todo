@@ -74,5 +74,4 @@ Log in to get a token, then send it in the `x-member-token` header. It lasts 7 d
 
 <br>
 
-<a href="https://github.com/pengpal#gh-light-mode-only"><img src="https://raw.githubusercontent.com/pengpal/pengpal/main/art/headers/nestjs-todo-light.svg" alt="Back to pengpal's profile"></a>
-<a href="https://github.com/pengpal#gh-dark-mode-only"><img src="https://raw.githubusercontent.com/pengpal/pengpal/main/art/headers/nestjs-todo-dark.svg" alt="Back to pengpal's profile"></a>
+<a href="https://github.com/pengpal"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/pengpal/pengpal/main/art/headers/nestjs-todo-dark.svg"><img src="https://raw.githubusercontent.com/pengpal/pengpal/main/art/headers/nestjs-todo-light.svg" alt="Back to pengpal's profile"></picture></a>
