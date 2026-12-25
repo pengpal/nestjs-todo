@@ -53,3 +53,8 @@ The API runs at `http://localhost:3000`. Docker also starts pgAdmin on port 8081
 ## Built with
 
 NestJS 8, TypeORM, PostgreSQL, Redis, Bull and Passport.
+
+<br>
+
+<a href="https://github.com/pengpal#gh-light-mode-only"><img src="https://raw.githubusercontent.com/pengpal/pengpal/main/art/headers/nestjs-todo-light.svg" alt="Back to pengpal's profile"></a>
+<a href="https://github.com/pengpal#gh-dark-mode-only"><img src="https://raw.githubusercontent.com/pengpal/pengpal/main/art/headers/nestjs-todo-dark.svg" alt="Back to pengpal's profile"></a>
