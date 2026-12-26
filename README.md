@@ -18,11 +18,24 @@ A todo API where members can assign tasks to each other and get notified when on
 
 ## Quick start
 
-You need Docker and Node.js 22 or older. Node 23 removed a function that this version of `@nestjs/bull` still calls.
+You need Docker with Compose 2.
 
 ```sh
 git clone https://github.com/pengpal/nestjs-todo.git
 cd nestjs-todo
+docker compose up --build
+```
+
+The API runs at `http://localhost:3000`, with the database and tables ready. The passwords in `compose.yaml` are public, so use it only on your own machine.
+
+To see it work, run `node scripts/smoke.mjs` in a second terminal (Node.js 18 or newer). It signs up two members, assigns a todo that is already overdue, and prints the notification to look for in the log.
+
+<details>
+<summary>Run it without the API container, for development</summary>
+
+You need Docker and Node.js 22 or older. Node 23 removed a function that this version of `@nestjs/bull` still calls.
+
+```sh
 npm install --legacy-peer-deps
 cp .env.example .env
 ```
@@ -30,13 +43,15 @@ cp .env.example .env
 Change the secret and passwords in `.env`, then start the databases, create the tables and run the server:
 
 ```sh
-docker-compose up -d
+docker compose -f docker-compose.yaml up -d
 npm run typeorm:migration:generate -- init
 npm run typeorm:migration:run
 npm run start:dev
 ```
 
-The API runs at `http://localhost:3000`. Docker also starts pgAdmin on port 8081 and RedisInsight on port 8001.
+Docker also starts pgAdmin on port 8081 and RedisInsight on port 8001.
+
+</details>
 
 ## How it works
 
