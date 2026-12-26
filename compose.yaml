@@ -1,0 +1,62 @@
+# The API with its database and queue, for trying it on one machine: `docker compose up --build`.
+# The passwords here are public. Only the API has a port, and only this machine can reach it.
+# docker-compose.yaml is the original file from 2021. It starts the databases for development.
+name: nestjs-todo-try
+
+services:
+  postgres:
+    image: postgres:14.1
+    environment:
+      POSTGRES_PASSWORD: local-only
+      POSTGRES_DB: todo
+    volumes: [postgres-data:/var/lib/postgresql/data]
+    healthcheck:
+      # Over TCP: during the first start Postgres answers on its socket before it is ready.
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'postgres', '-d', 'todo']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:6.2
+    command: ['redis-server', '--requirepass', 'local-only']
+    healthcheck:
+      test: ['CMD-SHELL', 'redis-cli -a local-only ping | grep -q PONG']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: .
+    init: true
+    environment:
+      PORT: '3000'
+      MODE: DEV
+      JWT_SECRET: local-only-not-a-secret
+      RATE_LIMIT_ALLOW: '10'
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: '5432'
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: local-only
+      POSTGRES_DATABASE: todo
+      RUN_MIGRATIONS: 'true'
+      REDIS_HOST: redis
+      REDIS_PORT: '6379'
+      REDIS_PASSWORD: local-only
+    ports: ['127.0.0.1:3000:3000']
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      # There is no health route. A 401 from a private route means the API is up.
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/auth/profile').then((r) => process.exit(r.status === 401 ? 0 : 1), () => process.exit(1))"
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+volumes:
+  postgres-data:
